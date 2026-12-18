@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>EpiNexPH Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2314b8a6'/%3E%3Cpath d='M5 17h6l3-8 5 15 3-7h5' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div class="shell" id="shell">
+  <aside class="side" aria-label="Navigation">
+    <a class="brand" href="#/overview">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13h5l2.5-7 5 14 2.5-7H22"/></svg></div>
+      <div><b>EpiNexPH</b><small>AI · RC13 · research</small></div>
+    </a>
+    <nav id="nav" aria-label="Modules"></nav>
+    <div class="side-foot">
+      <div class="row" style="flex-wrap:nowrap"><span class="pulse"></span><span class="t" id="sidemode"></span></div>
+      <p class="t" id="sidenote" style="margin:6px 0 10px;line-height:1.45"></p>
+      <button class="nav-item" id="collapse" style="padding:8px 10px" aria-label="Collapse sidebar"><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span><span class="t">⟵</span></button>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar" id="topbar">
+      <button class="iconbtn menu-btn" id="menubtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div class="crumb"><div class="eyebrow" id="t-eyebrow"></div><h1 id="t-title"></h1><div class="muted small" id="t-sub"></div></div>
+      <div class="tb-actions">
+        <button class="iconbtn search-btn" id="searchbtn" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span id="searchlbl"></span><span class="kbd">Ctrl K</span></button>
+        <div class="seg2" id="langseg" role="group" aria-label="Language"><button data-l="ru">RU</button><button data-l="uz">ЎЗ</button></div>
+        <button class="iconbtn" id="themebtn" aria-label="Theme"></button>
+      </div>
+    </header>
+    <div class="disclaimer" role="note"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></svg><span id="disc"></span></div>
+    <main id="view" aria-live="polite"></main>
+    <footer class="muted small" id="footer" style="padding-top:28px"></footer>
+  </div>
+</div>
+<div class="drawer-bg" id="drawerbg"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div class="cmd-bg" id="cmd" role="dialog" aria-modal="true" aria-label="Command palette"><div class="cmd"><input id="cmdq" placeholder="…" autocomplete="off" aria-label="Search"><ul id="cmdlist" role="listbox"></ul></div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script>"use strict";
+const DATA=/*__FIXTURE__*/;
+const REG=/*__REGISTRY__*/;
+/*__JS__*/
+</script>
+</body>
+</html>

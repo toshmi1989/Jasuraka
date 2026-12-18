@@ -25,7 +25,7 @@ await page.goto(url);
 for (const lang of ['ru', 'uz']) {
   await page.evaluate(l => localStorage.setItem('epx.lang', JSON.stringify(l)), lang);
   for (const r of ROUTES) {
-    await page.goto(url + '#/' + r); await page.reload();
+    await page.goto(url + '#' + r); await page.reload();
     await page.waitForTimeout(450);
     const h1 = await page.textContent('#t-title');
     const len = (await page.textContent('#view')).trim().length;

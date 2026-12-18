@@ -98,7 +98,14 @@ function observeReveal(root = document){
   if (!io) io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.08, rootMargin:'0px 0px -30px 0px'});
   $$('.reveal:not(.in)', root).forEach((el, i) => { el.style.setProperty('--i', i % 8); io.observe(el); });
 }
+const FRAMED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 function download(name, content, mime){
+  if (FRAMED){ // sandboxed viewers block downloads: show the text with a Copy button instead
+    const ta = h('textarea', {rows: 16, readonly: true, style:{width:'100%'}, 'aria-label': name}); ta.value = content instanceof Blob ? '' : content;
+    openDrawer(h('div', h('h3', name), h('p.small.muted', T('Скачивание в этом окне недоступно — скопируйте текст и сохраните в файл с этим именем.', 'Бу ойнада юклаш мумкин эмас — матнни нусхалаб, шу номли файлга сақланг.')), ta,
+      h('div.row', {style:{marginTop:'12px'}}, h('button.btn.pri', {onclick: async () => { ta.select(); try { await navigator.clipboard.writeText(ta.value); toast(T('Скопировано', 'Нусхаланди')); } catch { document.execCommand && document.execCommand('copy'); toast(T('Выделено — нажмите Ctrl+C', 'Белгиланди — Ctrl+C босинг')); } }}, T('Копировать', 'Нусхалаш')))));
+    return;
+  }
   const blob = content instanceof Blob ? content : new Blob([content], {type: mime});
   const a = h('a', {href: URL.createObjectURL(blob), download: name}); document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);

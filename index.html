@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>EpiNexPH Dashboard</title>
+<meta name="claude:search" content="Interactive epidemiology dashboard for analysing surveillance tables and short-term forecasts. Upload a CSV, get thresholds, signals, charts, forecast fans, SEIR what-if sliders and a reportable action plan; browse a library of 65 disease profiles and 58 sources. Dark teal analytics workspace in Russian and Uzbek Cyrillic, similar to a BI or public-health command centre.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2314b8a6'/%3E%3Cpath d='M5 17h6l3-8 5 15 3-7h5' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>/* EpiNexPH Dashboard — design tokens, layout, components, motion */
 :root{
@@ -303,7 +304,7 @@ details.raw pre{font:12px/1.5 var(--mono);max-height:360px;overflow:auto;backgro
 <body>
 <div class="shell" id="shell">
   <aside class="side" aria-label="Navigation">
-    <a class="brand" href="#/overview">
+    <a class="brand" href="#overview">
       <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13h5l2.5-7 5 14 2.5-7H22"/></svg></div>
       <div><b>EpiNexPH</b><small>AI · RC13 · research</small></div>
     </a>
@@ -436,7 +437,14 @@ function observeReveal(root = document){
   if (!io) io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.08, rootMargin:'0px 0px -30px 0px'});
   $$('.reveal:not(.in)', root).forEach((el, i) => { el.style.setProperty('--i', i % 8); io.observe(el); });
 }
+const FRAMED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 function download(name, content, mime){
+  if (FRAMED){ // sandboxed viewers block downloads: show the text with a Copy button instead
+    const ta = h('textarea', {rows: 16, readonly: true, style:{width:'100%'}, 'aria-label': name}); ta.value = content instanceof Blob ? '' : content;
+    openDrawer(h('div', h('h3', name), h('p.small.muted', T('Скачивание в этом окне недоступно — скопируйте текст и сохраните в файл с этим именем.', 'Бу ойнада юклаш мумкин эмас — матнни нусхалаб, шу номли файлга сақланг.')), ta,
+      h('div.row', {style:{marginTop:'12px'}}, h('button.btn.pri', {onclick: async () => { ta.select(); try { await navigator.clipboard.writeText(ta.value); toast(T('Скопировано', 'Нусхаланди')); } catch { document.execCommand && document.execCommand('copy'); toast(T('Выделено — нажмите Ctrl+C', 'Белгиланди — Ctrl+C босинг')); } }}, T('Копировать', 'Нусхалаш')))));
+    return;
+  }
   const blob = content instanceof Blob ? content : new Blob([content], {type: mime});
   const a = h('a', {href: URL.createObjectURL(blob), download: name}); document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
@@ -1041,7 +1049,7 @@ function resultView(rep){
   const p = profileById(rep.profile);
   wrap.append(h('div.grid.g2', card(T('Контекст и целостность', 'Контекст ва яхлитлик'), '', table([T('Параметр', 'Параметр'), T('Значение', 'Қиймат')], [[T('Профиль', 'Профиль'), p ? pname(p) : '—'], [T('Территория', 'Ҳудуд'), rep.ctx.territory || '—'], [T('Период', 'Давр'), rep.ctx.period || '—'], [T('Популяция / охват', 'Аҳоли / қамров'), rep.ctx.population || '—'], [T('Источник', 'Манба'), rep.ctx.source || '—'], [T('Файл', 'Файл'), rep.fileName || T('вручную', 'қўлда')], ['SHA-256', h('span.mono.small', {style:{wordBreak:'break-all'}}, rep.sha)]])),
     card(T('Источники для профиля', 'Профиль манбалари'), T(`${sourcesFor(rep).length} документов; статус проверки указан в реестре.`, `${sourcesFor(rep).length} ҳужжат; текширув ҳолати реестрда.`), h('div', {style:{maxHeight:'320px',overflow:'auto'}}, sourcesFor(rep).map(s => srcItem(s))))));
-  wrap.append(h('div.row.noprint', {style:{margin:'8px 0 24px'}}, h('button.btn.pri', {onclick: () => exportHTML(rep)}, ic('file'), T('Отчёт HTML', 'HTML ҳисобот')), h('button.btn', {onclick: () => window.print()}, ic('print'), T('Печать / PDF', 'Чоп / PDF')), h('button.btn', {onclick: () => exportCSV(rep)}, ic('table'), T('Результаты CSV', 'Натижалар CSV')), h('button.btn', {onclick: () => exportJSON(rep)}, ic('download'), 'JSON')));
+  wrap.append(h('div.row.noprint', {style:{margin:'8px 0 24px'}}, h('button.btn.pri', {onclick: () => exportHTML(rep)}, ic('file'), T('Отчёт HTML', 'HTML ҳисобот')), !FRAMED && h('button.btn', {onclick: () => window.print()}, ic('print'), T('Печать / PDF', 'Чоп / PDF')), h('button.btn', {onclick: () => exportCSV(rep)}, ic('table'), T('Результаты CSV', 'Натижалар CSV')), h('button.btn', {onclick: () => exportJSON(rep)}, ic('download'), 'JSON')));
   return wrap;
 }
 
@@ -1398,7 +1406,7 @@ const PAGES = {overview: pageOverview, upload: pageUpload, held: pageHeld, cho: 
 const SUBTITLE = () => ({overview: T('Единая панель для эпидемиологической аналитики', 'Эпидемиологик аналитика учун ягона панель'), upload: T('Локально: ваши данные не покидают браузер', 'Маҳаллий: маълумотингиз браузердан чиқмайди'), held: T('Временные ряды · детекторы · прогноз · Rt · SEIR', 'Вақт қаторлари · детекторлар · прогноз · Rt · SEIR'), cho: T('Знаменатели · AMR · первые изоляты · задержки', 'Махражлар · AMR · биринчи изолятлар · кечикишлар'), gordis: T('Диагностика · вспышки · когорты · case-control', 'Диагностика · авж олиш · когорталар · case-control'), rothman: T('Стандартизация · взаимодействие · DAG · смещение', 'Стандартлаштириш · ўзаро таъсир · DAG · силжиш'), library: T('Поиск профилей и официальных источников', 'Профиллар ва расмий манбалар қидируви'), national: T('Реестр и проверка редакций', 'Реестр ва таҳрирларни текшириш'), updates: T('Проверка изменений источников', 'Манбалар ўзгаришини текшириш'), validation: T('Контрольные тесты и план экспертной оценки', 'Назорат тестлари ва эксперт баҳолаш режаси')});
 const title = r => NAV().flatMap(g => g.items).find(i => i[0] === r)?.[2] || '';
 
-function go(route){ if (!PAGES[route]) route = 'overview'; if (location.hash !== '#/' + route) location.hash = '#/' + route; else renderView(); }
+function go(route){ if (!PAGES[route]) route = 'overview'; if (location.hash !== '#' + route) location.hash = '#' + route; else renderView(); }
 function renderNav(){
   const nav = $('#nav'); nav.replaceChildren();
   NAV().forEach(g => { nav.append(h('div.navgroup', g.g)); g.items.forEach(([r, i, label, badge]) => nav.append(h('button.nav-item' + (S.route === r ? '.on' : ''), {onclick: () => go(r), 'aria-current': S.route === r ? 'page' : null, title: label}, h('span.i', {html: icon(i)}), h('span.t', label), badge ? h('span.b', badge) : null))); });
@@ -1423,7 +1431,7 @@ function renderView(){
   v.replaceChildren(page()); observeReveal(v); runCounters(v);
   $('#shell').classList.remove('open');
 }
-function route(){ const r = (location.hash.replace(/^#\//, '') || 'overview'); S.route = PAGES[r] ? r : 'overview'; window.scrollTo(0, 0); const v = $('#view'); v.style.animation = 'none'; void v.offsetWidth; v.style.animation = ''; renderView(); }
+function route(){ const r = (location.hash.replace(/^#\/?/, '') || 'overview'); S.route = PAGES[r] ? r : 'overview'; window.scrollTo(0, 0); const v = $('#view'); v.style.animation = 'none'; void v.offsetWidth; v.style.animation = ''; renderView(); }
 
 /* ---------- command palette ---------- */
 let pal = {sel: 0, items: []};

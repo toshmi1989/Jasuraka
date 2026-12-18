@@ -9,7 +9,7 @@ const PAGES = {overview: pageOverview, upload: pageUpload, held: pageHeld, cho: 
 const SUBTITLE = () => ({overview: T('Единая панель для эпидемиологической аналитики', 'Эпидемиологик аналитика учун ягона панель'), upload: T('Локально: ваши данные не покидают браузер', 'Маҳаллий: маълумотингиз браузердан чиқмайди'), held: T('Временные ряды · детекторы · прогноз · Rt · SEIR', 'Вақт қаторлари · детекторлар · прогноз · Rt · SEIR'), cho: T('Знаменатели · AMR · первые изоляты · задержки', 'Махражлар · AMR · биринчи изолятлар · кечикишлар'), gordis: T('Диагностика · вспышки · когорты · case-control', 'Диагностика · авж олиш · когорталар · case-control'), rothman: T('Стандартизация · взаимодействие · DAG · смещение', 'Стандартлаштириш · ўзаро таъсир · DAG · силжиш'), library: T('Поиск профилей и официальных источников', 'Профиллар ва расмий манбалар қидируви'), national: T('Реестр и проверка редакций', 'Реестр ва таҳрирларни текшириш'), updates: T('Проверка изменений источников', 'Манбалар ўзгаришини текшириш'), validation: T('Контрольные тесты и план экспертной оценки', 'Назорат тестлари ва эксперт баҳолаш режаси')});
 const title = r => NAV().flatMap(g => g.items).find(i => i[0] === r)?.[2] || '';
 
-function go(route){ if (!PAGES[route]) route = 'overview'; if (location.hash !== '#/' + route) location.hash = '#/' + route; else renderView(); }
+function go(route){ if (!PAGES[route]) route = 'overview'; if (location.hash !== '#' + route) location.hash = '#' + route; else renderView(); }
 function renderNav(){
   const nav = $('#nav'); nav.replaceChildren();
   NAV().forEach(g => { nav.append(h('div.navgroup', g.g)); g.items.forEach(([r, i, label, badge]) => nav.append(h('button.nav-item' + (S.route === r ? '.on' : ''), {onclick: () => go(r), 'aria-current': S.route === r ? 'page' : null, title: label}, h('span.i', {html: icon(i)}), h('span.t', label), badge ? h('span.b', badge) : null))); });
@@ -34,7 +34,7 @@ function renderView(){
   v.replaceChildren(page()); observeReveal(v); runCounters(v);
   $('#shell').classList.remove('open');
 }
-function route(){ const r = (location.hash.replace(/^#\//, '') || 'overview'); S.route = PAGES[r] ? r : 'overview'; window.scrollTo(0, 0); const v = $('#view'); v.style.animation = 'none'; void v.offsetWidth; v.style.animation = ''; renderView(); }
+function route(){ const r = (location.hash.replace(/^#\/?/, '') || 'overview'); S.route = PAGES[r] ? r : 'overview'; window.scrollTo(0, 0); const v = $('#view'); v.style.animation = 'none'; void v.offsetWidth; v.style.animation = ''; renderView(); }
 
 /* ---------- command palette ---------- */
 let pal = {sel: 0, items: []};

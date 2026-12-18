@@ -63,6 +63,7 @@ const ICON = {
   download:'<path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/>',
   file:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>',
   print:'<path d="M7 9V3h10v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
   play:'<path d="M7 4l13 8-13 8z"/>',
   arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   close:'<path d="M6 6l12 12M18 6L6 18"/>',

@@ -11,7 +11,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const url = 'file://' + path.resolve(here, '..', 'index.html');
 const out = process.argv[2] || path.resolve(here, 'shots');
 fs.mkdirSync(out, { recursive: true });
-const ROUTES = ['overview', 'upload', 'held', 'cho', 'gordis', 'rothman', 'library', 'national', 'updates', 'validation'];
+const ROUTES = ['overview', 'map', 'upload', 'held', 'cho', 'gordis', 'rothman', 'library', 'national', 'updates', 'validation'];
 const errors = []; let checks = 0;
 const ok = (c, m) => { checks++; if (!c) { errors.push('ASSERT: ' + m); console.log('✕', m); } else console.log('✓', m); };
 
